@@ -1,0 +1,152 @@
+package projectionAST.base.helper;
+
+import java.util.function.Function;
+import projectionAST.err.ParseNomException;
+import projectionAST.base.helper.result.ParseError;
+import projectionAST.base.helper.result.ParseResult;
+import projectionAST.base.helper.result.ParseSuccess;
+import projectionAST.base.helper.util.ParserNom0;
+
+public class ParserNom {
+    // === TAG ===
+    public static Function<String, ParseResult<String>> tag(String expected) {
+        return input -> {
+            if (input.startsWith(expected)) {
+                return new ParseSuccess<>(input.substring(expected.length()), expected);
+            }
+            return new ParseError<>(input, ParseNomException.buildTagException(expected));
+        };
+    }
+
+    // === MULTISPACE1 ===
+    public static ParseResult<String> multispace1(String input) {
+        int i = 0;
+        while (i < input.length() && Character.isWhitespace(input.charAt(i)))
+            i++;
+        if (i == 0)
+            return new ParseError<>(input, new ParseNomException(input,"Expected at least one whitespace"));
+        return new ParseSuccess<>(input.substring(i), input.substring(0, i));
+    }
+
+    // === DIGIT1 ===
+    public static ParseResult<String> digit1(String input) {
+        int i = 0;
+        while (i < input.length() && Character.isDigit(input.charAt(i)))
+            i++;
+        if (i == 0)
+            return new ParseError<>(input, new ParseNomException(input,"Expected at least one digit"));
+        return new ParseSuccess<>(input.substring(i), input.substring(0, i));
+    }
+
+    // === DIGIT0 ===
+    public static ParseResult<String> digit0(String input) {
+        int i = 0;
+        while (i < input.length() && Character.isDigit(input.charAt(i)))
+            i++;
+        return new ParseSuccess<>(input.substring(i), input.substring(0, i));
+    }
+
+    // === OPT ===
+    public static <T> ParseResult<T> opt(Function<String, ParseResult<T>> parser, String input) {
+        ParseResult<T> r = parser.apply(input);
+        if (r instanceof ParseSuccess<T> s)
+            return s;
+        return new ParseSuccess<>(input, null);
+    }
+
+    // === DECIMAL1 ===
+    public static ParseResult<Double> decimal1(String input) {
+        ParseResult<String> intPartRes = ParserNom0.parseIntegerPart(input);
+        if (intPartRes instanceof ParseError<String> e)
+            return new ParseError<>(e.remaining(), e.cause());
+
+        ParseResult<String> fracPartRes = ParserNom0.parseFractionPart(((ParseSuccess<String>) intPartRes).remaining());
+        if (fracPartRes instanceof ParseError<String> e)
+            return new ParseError<>(e.remaining(), e.cause());
+
+        return ParserNom0.combineIntegerAndFraction((ParseSuccess<String>) intPartRes,
+                (ParseSuccess<String>) fracPartRes);
+    }
+
+    public static ParseResult<String> takeWhile1(Function<Character, Boolean> predicate, String input) {
+        int i = 0;
+        while (i < input.length() && predicate.apply(input.charAt(i)))
+            i++;
+        if (i == 0)
+            return new ParseError<>(input, new ParseNomException(input,"Expected at least one matching character"));
+        return new ParseSuccess<>(input.substring(i), input.substring(0, i));
+    }
+
+    // Fonction principale tagName
+    public static ParseResult<String> tagName(String input) {
+        ParseResult<String> firstRes = ParserNom0.parseFirstChar(input);
+        if (firstRes instanceof ParseError<String> e)
+            return e;
+
+        ParseResult<String> restRes = ParserNom0.parseRestChars(((ParseSuccess<String>) firstRes).remaining());
+        if (restRes instanceof ParseError<String> e)
+            return e;
+
+        return ParserNom0.combineFirstAndRestForTag((ParseSuccess<String>) firstRes, (ParseSuccess<String>) restRes);
+    }
+
+    public static Function<String, ParseResult<String>> quote() {
+        return tag("\"");
+    }
+
+    public static ParseResult<String> tagStringTwo(String input) {
+        ParseResult<String> openQuote = quote().apply(input);
+        if (openQuote instanceof ParseError<String> e)
+            return e;
+
+        String remaining = ((ParseSuccess<String>) openQuote).remaining();
+
+        
+        ParseResult<String> contentRes = takeWhile1(c -> c != '"', remaining);
+        if (contentRes instanceof ParseError<String> e)
+            return e;
+
+        remaining = ((ParseSuccess<String>) contentRes).remaining();
+        String content = ((ParseSuccess<String>) contentRes).matched();
+
+        
+        ParseResult<String> closeQuote = quote().apply(remaining);
+        if (closeQuote instanceof ParseError<String> e)
+            return e;
+
+        remaining = ((ParseSuccess<String>) closeQuote).remaining();
+
+        return new ParseSuccess<>(remaining, content);
+    }
+
+    @SafeVarargs
+    public static <T> Function<String, ParseResult<T>> alt(Function<String, ParseResult<T>>... parsers) {
+    return input -> {
+        ParseNomException lastCause = null;
+
+        for (Function<String, ParseResult<T>> parser : parsers) {
+            ParseResult<T> result = parser.apply(input);
+            if (result instanceof ParseSuccess<T>) {
+                return result; // succès, on retourne directement
+            } else if (result instanceof ParseError<T> err) {
+                lastCause = err.cause(); // garde la dernière erreur pour le message
+            }
+        }
+
+        // aucun parser n'a réussi
+        return new ParseError<>(input, lastCause != null ? lastCause : new ParseNomException(input,"No parser matched"));
+    };
+}
+    public static void main(String[] args) {
+        String[] inputs = { "123.45abc", "67abc", "abc", "0.5xyz" };
+
+        for (String s : inputs) {
+            ParseResult<Double> r = ParserNom.decimal1(s);
+            if (r instanceof ParseSuccess<Double> ok) {
+                System.out.println("Success: " + ok.matched() + " remaining: " + ok.remaining());
+            } else if (r instanceof ParseError<Double> err) {
+                System.out.println("Error at: '" + err.remaining() + "' cause: " + err.cause().getMessage());
+            }
+        }
+    }
+}
