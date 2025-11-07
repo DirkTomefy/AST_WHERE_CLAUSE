@@ -2,6 +2,8 @@ package projectionAST.base.function;
 
 import java.util.function.Function;
 
+import projectionAST.base.function.operand.BinOp;
+import projectionAST.base.helper.result.ParseError;
 import projectionAST.base.helper.result.ParseResult;
 import projectionAST.base.helper.result.ParseSuccess;
 import projectionAST.err.ParseNomException;
@@ -9,47 +11,124 @@ import projectionAST.token.Token;
 import projectionAST.token.Tokenizer;
 
 public interface Expression {
-    public static boolean contains(Object[] lo, Object value) {
-        for (Object item : lo) {
-            if (value.equals(item)) {
-                return false;
-            }
+    public static boolean contains(ExprOp[] list, ExprOp value) {
+        for (ExprOp item : list) {
+            if (value.equals(item))
+                return true;
         }
         return false;
     }
 
-    public static ParseSuccess<Expression> parse_binop_level(String input,
+    public static ParseSuccess<Expression> parse_binop_level(
+            String input,
             Function<String, ParseResult<Expression>> lower_parser,
-            BinaryOp[] ops) throws ParseNomException {
+            ExprOp[] ops) throws ParseNomException {
         ParseSuccess<Expression> result = lower_parser.apply(input).unwrap();
         input = result.remaining();
-        Expression current_expr = result.matched();
-        if (Tokenizer.codonStop(input)) {
-            return result;
-        }
+        Expression current = result.matched();
         while (true) {
-            ParseSuccess<Token> tSuccess = Tokenizer.scanToken(input).unwrap();
-            Token token = tSuccess.matched();
-            switch (token) {
-                case BINOP:
-                    BinaryOp binop = ((BinaryOp) token.getValue());
-                    if (contains(ops, binop)) {
-                        ParseSuccess<Expression> newResult = lower_parser.apply(input).unwrap();
-                        current_expr = new BinaryExp(current_expr, binop, newResult.matched());
-                        input = newResult.remaining();
-                    }
-                    ;
-                    break;
-                default:
-                    return new ParseSuccess<>(input, current_expr);
+            if (Tokenizer.codonStop(input))
+                break;
 
+            String oldInput = input;
+            ParseResult<Token> nextRes = Tokenizer.scanToken(input);
+            if (!(nextRes instanceof ParseSuccess<Token> next)) {
+                break;
             }
+
+            Token token = next.matched();
+            input = next.remaining();
+
+            if (token == Token.BINOP) {
+                ExprOp op = (ExprOp) token.getValue();
+
+                if (contains(ops, op)) {
+                    ParseSuccess<Expression> rhs = lower_parser.apply(input).unwrap();
+                    input = rhs.remaining();
+                    current = new ComplexExp(current, op, rhs.matched());
+                    
+                    continue; 
+                } else {
+                    input = oldInput;
+                   
+                }
+            } else {
+                input = oldInput;
+            }
+
+            
+            break;
+        }
+
+        return new ParseSuccess<>(input, current);
+    }
+
+    public static ParseResult<Expression> parseAtom(String input) {
+        ExprOp[] ops = { BinOp.ADD, BinOp.MIN };
+        try {
+            return parse_binop_level(input, Expression::parseTerm, ops);
+        } catch (ParseNomException e) {
+            return new ParseError<>(e);
         }
     }
 
-
-    public static  ParseSuccess<Expression> parseFactor(String input){
-        return null;
+    public static ParseResult<Expression> parseTerm(String input) {
+        ExprOp[] ops = { BinOp.MUL, BinOp.DIV };
+        try {
+            return parse_binop_level(input, Expression.parseFactorFn(), ops);
+        } catch (ParseNomException e) {
+            return new ParseError<>(e);
+        }
     }
+
+    public static ParseSuccess<Expression> parseFactor0(String input) throws ParseNomException {
+        ParseSuccess<Token> tSuccess = Tokenizer.scanToken(input).unwrap();
+        Token t = tSuccess.matched();
+        String rest = tSuccess.remaining();
+
+        switch (t) {
+            case NUMBER:
+                return new ParseSuccess<>(rest,
+                        PrimitiveExpr.number((Double) t.getValue()));
+
+            case OTHER:
+                if ("(".equals(t.getValue())) {
+                    ParseSuccess<Expression> exp = parseAtom(rest).unwrap();
+                    ParseSuccess<Token> next = Tokenizer.scanToken(exp.remaining()).unwrap();
+
+                    if (")".equals(next.matched().getValue())) {
+                        return new ParseSuccess<>(next.remaining(), exp.matched());
+                    } else {
+                        throw ParseNomException.buildParensMissing(t, rest);
+                    }
+                }
+                break;
+
+            default:
+                break;
+        }
+
+        throw ParseNomException.buildTokenWrongPlace(t, input);
+    }
+
+    public static Function<String, ParseResult<Expression>> parseFactorFn() {
+        return input -> {
+            try {
+                return parseFactor0(input);
+            } catch (ParseNomException e) {
+                return new ParseError<>(e);
+            }
+        };
+    }
+
     public abstract Double eval();
+
+    public static void main(String[] args) throws ParseNomException {
+        String input = "  2 * 2 / 3 + 1 ";
+        var res = parseAtom(input).unwrap();
+        System.out.println(res.matched());
+        System.out.println("Remaining : " + res.remaining());
+        System.out.println("Input : " + input);
+        System.out.println(res.matched().eval());
+    }
 }

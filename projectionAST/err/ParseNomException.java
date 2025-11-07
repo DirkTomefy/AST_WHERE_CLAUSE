@@ -1,5 +1,7 @@
 package projectionAST.err;
 
+import projectionAST.token.Token;
+
 public class ParseNomException extends Exception {
     String input;
 
@@ -22,5 +24,13 @@ public class ParseNomException extends Exception {
 
     public static ParseNomException buildMultiSpace1Excpetion(String input) {
         return new ParseNomException(input,"Expected at least one whitespace");
+    }
+
+    public static ParseNomException buildTokenWrongPlace(Token token,String input){
+        return new ParseNomException(input,"Token wrong place : "+token.toString());
+    }
+
+    public static ParseNomException buildParensMissing(Token token,String input){
+        return new ParseNomException(input,"Parense missing : / Token wrong place : "+token.toString());
     }
 }

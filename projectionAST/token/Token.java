@@ -1,12 +1,12 @@
 package projectionAST.token;
 
-import projectionAST.base.function.BinaryOp;
+import projectionAST.base.function.ExprOp;
 
 public enum Token {
     NUMBER(Double.class),
     ID(String.class),
     STRING(String.class),
-    BINOP(BinaryOp.class),
+    BINOP(ExprOp.class),
     //parens , and , or , ....
     OTHER(String.class);
 
@@ -36,44 +36,44 @@ public enum Token {
     }
 
     public static Token number(double v) {
-        Token t = NUMBER.cloneToken();
+        Token t = NUMBER;
         t.setValue(v);
         return t;
     }
 
     public static Token id(String s) {
-        Token t = ID.cloneToken();
+        Token t = ID;
         t.setValue(s);
         return t;
     }
 
     public static Token string(String s) {
-        Token t = STRING.cloneToken();
+        Token t = STRING;
         t.setValue(s);
         return t;
     }
 
-    public static Token binop(BinaryOp op) {
-        Token t = BINOP.cloneToken();
+    public static Token binop(ExprOp op) {
+        Token t = BINOP;
         t.setValue(op);
         return t;
     }
 
      public static Token other(String other) {
-        Token t = OTHER.cloneToken();
+        Token t = OTHER;
         t.setValue(other);
         return t;
     }
 
-    private Token cloneToken() {
-        try {
-            Token clone = (Token) super.clone();
-            clone.value = null;
-            return clone;
-        } catch (CloneNotSupportedException e) {
-            throw new AssertionError();
-        }
-    }
+    // private Token cloneToken() {
+    //     try {
+    //         Token clone = (Token) super.clone();
+    //         clone.value = null;
+    //         return clone;
+    //     } catch (CloneNotSupportedException e) {
+    //         throw new AssertionError();
+    //     }
+    // }
 
    
     @Override

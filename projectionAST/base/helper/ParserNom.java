@@ -30,6 +30,20 @@ public class ParserNom {
         };
     }
 
+    public static Function<String, ParseResult<String>> multispace0() {
+        return input -> {
+            int i = 0;
+            while (i < input.length() && Character.isWhitespace(input.charAt(i))) {
+                i++;
+            }
+            String matched = input.substring(0, i);
+            String remaining = input.substring(i);
+            return new ParseSuccess<>(remaining, matched);
+        };
+    }
+
+
+
     // === DIGIT1 ===
     public static Function<String, ParseResult<String>> digit1() {
         return input -> {

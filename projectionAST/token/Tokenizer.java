@@ -2,7 +2,8 @@ package projectionAST.token;
 
 import java.util.function.Function;
 
-import projectionAST.base.function.BinaryOp;
+import projectionAST.base.function.ExprOp;
+import projectionAST.base.function.operand.BinOp;
 import projectionAST.base.helper.ParserNom;
 import projectionAST.base.helper.result.ParseError;
 import projectionAST.base.helper.result.ParseResult;
@@ -12,12 +13,12 @@ import projectionAST.err.ParseNomException;
 public class Tokenizer {
     public static ParseResult<Token> mapToBinOpToken(ParseSuccess<String> success, String input) {
         String matched = success.matched();
-        BinaryOp op;
+        ExprOp op;
         switch (matched) {
-            case "+" -> op = BinaryOp.ADD;
-            case "-" -> op = BinaryOp.MIN;
-            case "*" -> op = BinaryOp.MUL;
-            case "/" -> op = BinaryOp.DIV;
+            case "+" -> op = BinOp.ADD;
+            case "-" -> op = BinOp.MIN;
+            case "*" -> op = BinOp.MUL;
+            case "/" -> op = BinOp.DIV;
             default -> {
                 return new ParseError<>(new ParseNomException(input, "Unknown operator: " + matched));
             }
@@ -62,7 +63,8 @@ public class Tokenizer {
         return input -> {
             Function<String, ParseResult<String>> parser = ParserNom.alt(
                     ParserNom.tag("("),
-                    ParserNom.tag(")"));
+                    ParserNom.tag(")")
+                    );
 
             ParseResult<String> result = parser.apply(input);
 
@@ -76,16 +78,17 @@ public class Tokenizer {
     }
 
     public static ParseResult<Token> scanToken(String input) {
-        input=input.trim();
+        input = input.trim();
         Function<String, ParseResult<Token>> parser = ParserNom.alt(
                 tagBinOp(),
                 tagNumber());
         return parser.apply(input);
     }
 
-    public static boolean codonStop(String input){
+    public static boolean codonStop(String input) {
         return input.trim().startsWith(")") || input.trim().isEmpty();
     }
+
     public static void main(String[] args) {
 
     }
