@@ -1,5 +1,6 @@
-package projectionAST.base.function;
+package projectionAST.base.function.expr;
 
+import projectionAST.base.function.Expression;
 import projectionAST.base.function.operand.BinaryOp;
 
 public class ComplexExp implements Expression {

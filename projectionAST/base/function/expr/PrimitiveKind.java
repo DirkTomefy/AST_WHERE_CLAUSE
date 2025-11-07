@@ -1,4 +1,4 @@
-package projectionAST.base.function;
+package projectionAST.base.function.expr;
 
 public enum PrimitiveKind {
     NUMBER(Double.class),

@@ -1,4 +1,6 @@
-package projectionAST.base.function;
+package projectionAST.base.function.expr;
+
+import projectionAST.base.function.Expression;
 
 public class PrimitiveExpr implements Expression {
     public PrimitiveKind type;
