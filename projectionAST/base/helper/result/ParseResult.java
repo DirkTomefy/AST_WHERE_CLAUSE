@@ -1,5 +1,7 @@
 package projectionAST.base.helper.result;
 
-public sealed interface ParseResult<T> permits ParseError, ParseSuccess {
+import projectionAST.err.ParseNomException;
 
+public sealed interface ParseResult<T> permits ParseError, ParseSuccess {
+    public ParseSuccess<T> unwrap() throws ParseNomException;
 }

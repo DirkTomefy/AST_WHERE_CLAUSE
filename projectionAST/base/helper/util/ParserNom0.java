@@ -8,14 +8,14 @@ import projectionAST.err.ParseNomException;
 
 public class ParserNom0 {
     public static ParseResult<String> parseIntegerPart(String input) {
-        return ParserNom.digit1(input);
+        return ParserNom.digit1().apply(input);
     }
 
     public static ParseResult<String> parseFractionPart(String input) {
         return ParserNom.opt(inp -> {
             if (!inp.startsWith("."))
-                return new ParseError<>(inp, new ParseNomException(input,"No dot"));
-            ParseResult<String> digits = ParserNom.digit1(inp.substring(1));
+                return new ParseError<>(new ParseNomException(input,"No dot"));
+            ParseResult<String> digits = ParserNom.digit1().apply(inp.substring(1));
             if (digits instanceof ParseError<String> e)
                 return e;
             String frac = "." + ((ParseSuccess<String>) digits).matched();
@@ -55,7 +55,7 @@ public class ParserNom0 {
         try {
             value = mapper.apply(combined);
         } catch (Exception e) {
-            return new ParseError<>(rest.remaining(), new ParseNomException("Failed to map combined value"));
+            return new ParseError<>(new ParseNomException(rest.remaining(), "Failed to map combined value"));
         }
         return new ParseSuccess<>(rest.remaining(), value);
     }

@@ -1,3 +1,10 @@
 package projectionAST.base.helper.result;
 
-public record ParseSuccess<T>(String remaining,T matched ) implements ParseResult<T> {}
+import projectionAST.err.ParseNomException;
+
+public record ParseSuccess<T>(String remaining,T matched ) implements ParseResult<T> {
+     @Override
+    public ParseSuccess<T> unwrap() throws ParseNomException{
+        return this;
+    }
+}

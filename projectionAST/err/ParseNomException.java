@@ -16,11 +16,11 @@ public class ParseNomException extends Exception {
         super(message, cause);
     }
 
-    public static ParseNomException buildTagException(String expected) {
-        return new ParseNomException("can't not tag : " + expected);
+    public static ParseNomException buildTagException(String input,String expected) {
+        return new ParseNomException(input,"can't not tag : " + expected);
     }
 
-    public static ParseNomException buildMultiSpace1Excpetion() {
-        return new ParseNomException("Expected at least one whitespace");
+    public static ParseNomException buildMultiSpace1Excpetion(String input) {
+        return new ParseNomException(input,"Expected at least one whitespace");
     }
 }

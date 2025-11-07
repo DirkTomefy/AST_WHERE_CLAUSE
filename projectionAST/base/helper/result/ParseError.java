@@ -2,6 +2,10 @@ package projectionAST.base.helper.result;
 
 import projectionAST.err.ParseNomException;
 
-public record ParseError<T>(String remaining,ParseNomException cause) implements ParseResult<T> {
-    
+public record ParseError<T>(ParseNomException cause) implements ParseResult<T> {
+
+    @Override
+    public ParseSuccess<T> unwrap() throws ParseNomException{
+        throw this.cause;
+    }
 }
