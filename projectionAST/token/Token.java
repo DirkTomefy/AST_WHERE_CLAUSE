@@ -1,12 +1,12 @@
 package projectionAST.token;
 
-import projectionAST.base.function.ExprOp;
+import projectionAST.base.function.operand.BinaryOp;
 
 public enum Token {
     NUMBER(Double.class),
     ID(String.class),
     STRING(String.class),
-    BINOP(ExprOp.class),
+    BINOP(BinaryOp.class),
     //parens , and , or , ....
     OTHER(String.class);
 
@@ -53,7 +53,7 @@ public enum Token {
         return t;
     }
 
-    public static Token binop(ExprOp op) {
+    public static Token binop(BinaryOp op) {
         Token t = BINOP;
         t.setValue(op);
         return t;

@@ -1,8 +1,9 @@
 package projectionAST.token;
 
 import java.util.function.Function;
-import projectionAST.base.function.operand.BinOp;
-import projectionAST.base.function.operand.CompareOp;
+
+import projectionAST.base.function.operand.other.ArithmeticOp;
+import projectionAST.base.function.operand.other.CompareOp;
 import projectionAST.base.helper.ParserNom;
 import projectionAST.base.helper.result.ParseError;
 import projectionAST.base.helper.result.ParseResult;
@@ -12,12 +13,12 @@ import projectionAST.err.ParseNomException;
 public class Tokenizer {
     public static ParseResult<Token> mapToBinOpToken(ParseSuccess<String> success, String input) {
         String matched = success.matched();
-        BinOp op;
+        ArithmeticOp op;
         switch (matched) {
-            case "+" -> op = BinOp.ADD;
-            case "-" -> op = BinOp.MIN;
-            case "*" -> op = BinOp.MUL;
-            case "/" -> op = BinOp.DIV;
+            case "+" -> op = ArithmeticOp.ADD;
+            case "-" -> op = ArithmeticOp.MIN;
+            case "*" -> op = ArithmeticOp.MUL;
+            case "/" -> op = ArithmeticOp.DIV;
             default -> {
                 return new ParseError<>(new ParseNomException(input, "Unknown operator: " + matched));
             }

@@ -2,8 +2,9 @@ package projectionAST.base.function;
 
 import java.util.function.Function;
 
-import projectionAST.base.function.operand.BinOp;
-import projectionAST.base.function.operand.CompareOp;
+import projectionAST.base.function.operand.BinaryOp;
+import projectionAST.base.function.operand.other.ArithmeticOp;
+import projectionAST.base.function.operand.other.CompareOp;
 import projectionAST.base.helper.result.ParseError;
 import projectionAST.base.helper.result.ParseResult;
 import projectionAST.base.helper.result.ParseSuccess;
@@ -13,12 +14,10 @@ import projectionAST.token.Tokenizer;
 
 public interface Expression {
 
-    public static final Function<String,ParseResult<Expression>> level0 = entry -> {
-        return parseCompare(entry);
-    };
+    public static final Function<String,ParseResult<Expression>> level0 = Expression::parseCompare;
 
-    public static boolean contains(ExprOp[] list, ExprOp value) {
-        for (ExprOp item : list) {
+    public static boolean contains(BinaryOp[] list, BinaryOp value) {
+        for (BinaryOp item : list) {
             if (value.equals(item))
                 return true;
         }
@@ -28,7 +27,7 @@ public interface Expression {
     public static ParseSuccess<Expression> parse_expr_level(
             String input,
             Function<String, ParseResult<Expression>> lower_parser,
-            ExprOp[] ops) throws ParseNomException {
+            BinaryOp[] ops) throws ParseNomException {
         ParseSuccess<Expression> result = lower_parser.apply(input).unwrap();
         input = result.remaining();
         Expression current = result.matched();
@@ -46,7 +45,7 @@ public interface Expression {
             input = next.remaining();
 
             if (token == Token.BINOP) {
-                ExprOp op = (ExprOp) token.getValue();
+                BinaryOp op = (BinaryOp) token.getValue();
 
                 if (contains(ops, op)) {
                     ParseSuccess<Expression> rhs = lower_parser.apply(input).unwrap();
@@ -65,8 +64,9 @@ public interface Expression {
         return new ParseSuccess<>(input, current);
     }
 
+    
     public static ParseResult<Expression> parseCompare(String input){
-        ExprOp[] ops = CompareOp.allCompareOp() ;
+        BinaryOp[] ops = CompareOp.allCompareOp() ;
         try {
             return parse_expr_level(input, Expression::parseAtom, ops);
         } catch (ParseNomException e) {
@@ -74,7 +74,7 @@ public interface Expression {
         }
     }
     public static ParseResult<Expression> parseAtom(String input) {
-        ExprOp[] ops = { BinOp.ADD, BinOp.MIN };
+        BinaryOp[] ops = { ArithmeticOp.ADD, ArithmeticOp.MIN };
         try {
             return parse_expr_level(input, Expression::parseTerm, ops);
         } catch (ParseNomException e) {
@@ -83,7 +83,7 @@ public interface Expression {
     }
 
     public static ParseResult<Expression> parseTerm(String input) {
-        ExprOp[] ops = { BinOp.MUL, BinOp.DIV };
+        BinaryOp[] ops = { ArithmeticOp.MUL, ArithmeticOp.DIV };
         try {
             return parse_expr_level(input, Expression.parseFactorFn(), ops);
         } catch (ParseNomException e) {

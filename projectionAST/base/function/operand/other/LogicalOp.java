@@ -1,9 +1,9 @@
-package projectionAST.base.function.operand;
+package projectionAST.base.function.operand.other;
 
-import projectionAST.base.function.ExprOp;
 import projectionAST.base.function.Expression;
+import projectionAST.base.function.operand.BinaryOp;
 
-public enum LogicalOp implements ExprOp{
+public enum LogicalOp implements BinaryOp{
     AND,
     OR;
 

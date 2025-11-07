@@ -1,9 +1,9 @@
-package projectionAST.base.function.operand;
+package projectionAST.base.function.operand.other;
 
-import projectionAST.base.function.ExprOp;
 import projectionAST.base.function.Expression;
+import projectionAST.base.function.operand.BinaryOp;
 
-public enum BinOp implements ExprOp {
+public enum ArithmeticOp implements BinaryOp {
     ADD,
     MIN,
     MUL,
