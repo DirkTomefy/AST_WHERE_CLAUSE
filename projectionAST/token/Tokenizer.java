@@ -1,9 +1,8 @@
 package projectionAST.token;
 
 import java.util.function.Function;
-
-import projectionAST.base.function.ExprOp;
 import projectionAST.base.function.operand.BinOp;
+import projectionAST.base.function.operand.CompareOp;
 import projectionAST.base.helper.ParserNom;
 import projectionAST.base.helper.result.ParseError;
 import projectionAST.base.helper.result.ParseResult;
@@ -13,7 +12,7 @@ import projectionAST.err.ParseNomException;
 public class Tokenizer {
     public static ParseResult<Token> mapToBinOpToken(ParseSuccess<String> success, String input) {
         String matched = success.matched();
-        ExprOp op;
+        BinOp op;
         switch (matched) {
             case "+" -> op = BinOp.ADD;
             case "-" -> op = BinOp.MIN;
@@ -26,6 +25,23 @@ public class Tokenizer {
         return new ParseSuccess<>(success.remaining(), Token.binop(op));
     }
 
+    public static  ParseResult<Token> mapToCompareOpToken(ParseSuccess<String> success, String input){
+        String matched = success.matched();
+        CompareOp op;
+        switch (matched) {
+            case "=" -> op = CompareOp.Eq;
+            case "!=" -> op = CompareOp.Neq;
+            case ">=" -> op=CompareOp.Gte;
+            case ">" -> op=CompareOp.Gt;
+            case "<=" -> op=CompareOp.Lte;
+            case "<" -> op=CompareOp.Lt;
+            default ->{
+                return new ParseError<>(new ParseNomException(input, "Unknown operator: " + matched));
+            }
+        }
+        return new ParseSuccess<>(success.remaining(), Token.binop(op));
+    }
+    
     public static Function<String, ParseResult<Token>> tagBinOp() {
         return input -> {
             Function<String, ParseResult<String>> parser = ParserNom.alt(
@@ -46,6 +62,27 @@ public class Tokenizer {
         };
     }
 
+    public static Function<String, ParseResult<Token>> tagCompareOp() {
+        return input -> {
+            Function<String, ParseResult<String>> parser = ParserNom.alt(
+                    ParserNom.tag("<="),
+                    ParserNom.tag(">="),
+                    ParserNom.tag("!="),
+                    ParserNom.tag("<"),
+                    ParserNom.tag(">"),
+                    ParserNom.tag("="));
+
+            ParseResult<String> result = parser.apply(input);
+
+            if (result instanceof ParseError<String> err) {
+                return new ParseError<>(err.cause());
+            }
+
+            ParseSuccess<String> success = (ParseSuccess<String>) result;
+
+            return mapToCompareOpToken(success, input);
+        };
+    }
     public static Function<String, ParseResult<Token>> tagNumber() {
         return input -> {
             Function<String, ParseResult<Double>> numberParser = ParserNom.decimal1();
@@ -80,8 +117,10 @@ public class Tokenizer {
     public static ParseResult<Token> scanToken(String input) {
         input = input.trim();
         Function<String, ParseResult<Token>> parser = ParserNom.alt(
+                tagCompareOp(),
                 tagBinOp(),
-                tagNumber());
+                tagNumber(),
+                tagOtherKeyWord());
         return parser.apply(input);
     }
 
@@ -89,7 +128,7 @@ public class Tokenizer {
         return input.trim().startsWith(")") || input.trim().isEmpty();
     }
 
-    public static void main(String[] args) {
-
+    public static void main(String[] args) throws ParseNomException {
+        System.out.println(""+scanToken(">").unwrap().remaining());
     }
 }
