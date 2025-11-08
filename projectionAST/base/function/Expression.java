@@ -145,8 +145,8 @@ public interface Expression {
     public abstract Double eval();
 
     public static void main(String[] args) throws ParseNomException {
-        String input = "  2 != 2*2 ";
-        var res = parseCompare(input).unwrap();
+        String input = " 1 and 1 ";
+        var res = parseLogical(input).unwrap();
         System.out.println(res.matched());
         System.out.println("Remaining : " + res.remaining());
         System.out.println("Input : " + input);

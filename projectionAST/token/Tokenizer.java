@@ -150,6 +150,7 @@ public class Tokenizer {
     public static ParseResult<Token> scanToken(String input) {
         input = input.trim();
         Function<String, ParseResult<Token>> parser = ParserNom.alt(
+                tagLogicalOp(),
                 tagCompareOp(),
                 tagArithmOp(),
                 tagNumber(),
