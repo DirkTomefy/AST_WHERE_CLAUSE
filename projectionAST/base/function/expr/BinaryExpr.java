@@ -3,12 +3,12 @@ package projectionAST.base.function.expr;
 import projectionAST.base.function.Expression;
 import projectionAST.base.function.operand.BinaryOp;
 
-public class ComplexExp implements Expression {
+public class BinaryExpr implements Expression {
     private final Expression left;
     private final BinaryOp op;
     private final Expression right;
 
-    public ComplexExp(Expression left, BinaryOp op, Expression right) {
+    public BinaryExpr(Expression left, BinaryOp op, Expression right) {
         this.left = left;
         this.op = op;
         this.right = right;

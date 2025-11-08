@@ -2,11 +2,12 @@ package projectionAST.base.function;
 
 import java.util.function.Function;
 
-import projectionAST.base.function.expr.ComplexExp;
+import projectionAST.base.function.expr.BinaryExpr;
 import projectionAST.base.function.expr.PrimitiveExpr;
 import projectionAST.base.function.operand.BinaryOp;
 import projectionAST.base.function.operand.other.ArithmeticOp;
 import projectionAST.base.function.operand.other.CompareOp;
+import projectionAST.base.function.operand.other.LogicalOp;
 import projectionAST.base.helper.result.ParseError;
 import projectionAST.base.helper.result.ParseResult;
 import projectionAST.base.helper.result.ParseSuccess;
@@ -16,7 +17,7 @@ import projectionAST.token.Tokenizer;
 
 public interface Expression {
 
-    public static final Function<String,ParseResult<Expression>> level0 = Expression::parseCompare;
+    public static final Function<String,ParseResult<Expression>> level0 = Expression::parseLogical;
 
     public static boolean contains(BinaryOp[] list, BinaryOp value) {
         for (BinaryOp item : list) {
@@ -52,7 +53,7 @@ public interface Expression {
                 if (contains(ops, op)) {
                     ParseSuccess<Expression> rhs = lower_parser.apply(input).unwrap();
                     input = rhs.remaining();
-                    current = new ComplexExp(current, op, rhs.matched());
+                    current = new BinaryExpr(current, op, rhs.matched());
                     continue; 
                 } else {
                     input = oldInput;
@@ -66,7 +67,14 @@ public interface Expression {
         return new ParseSuccess<>(input, current);
     }
 
-    
+    public static ParseResult<Expression> parseLogical(String input){
+         BinaryOp[] ops = {LogicalOp.OR,LogicalOp.AND} ;
+          try {
+            return parse_expr_level(input, Expression::parseCompare, ops);
+        } catch (ParseNomException e) {
+            return new ParseError<>(e);
+        }
+    }
     public static ParseResult<Expression> parseCompare(String input){
         BinaryOp[] ops = CompareOp.allCompareOp() ;
         try {
