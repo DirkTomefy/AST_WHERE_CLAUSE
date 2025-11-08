@@ -19,7 +19,24 @@ public class ParserNom {
     }
 
     // === TAGNOCASE ===
-    
+    public static Function<String, ParseResult<String>> tagNoCase(String expected) {
+        return input -> {
+            if (input.length() < expected.length()) {
+                return new ParseError<>(new ParseNomException(input,
+                        "Entrée trop courte : attendu \"" + expected + "\""));
+            }
+
+            String prefix = input.substring(0, expected.length());
+            if (prefix.equalsIgnoreCase(expected)) {
+                String remaining = input.substring(expected.length());
+                return new ParseSuccess<>(remaining, prefix);
+            } else {
+                return new ParseError<>(new ParseNomException(input,
+                        "Attendu (sans casse) \"" + expected + "\", trouvé \"" + prefix + "\""));
+            }
+        };
+    }
+
     // === MULTISPACE1 ===
     public static Function<String, ParseResult<String>> multispace1() {
         return input -> {
@@ -32,6 +49,7 @@ public class ParserNom {
         };
     }
 
+    // === MULTISPACE0 ===
     public static Function<String, ParseResult<String>> multispace0() {
         return input -> {
             int i = 0;
@@ -43,8 +61,6 @@ public class ParserNom {
             return new ParseSuccess<>(remaining, matched);
         };
     }
-
-
 
     // === DIGIT1 ===
     public static Function<String, ParseResult<String>> digit1() {
@@ -94,6 +110,7 @@ public class ParserNom {
 
     }
 
+    // === TAKEWHILE1 ===
     public static ParseResult<String> takeWhile1(Function<Character, Boolean> predicate, String input) {
         int i = 0;
         while (i < input.length() && predicate.apply(input.charAt(i)))
@@ -160,16 +177,4 @@ public class ParserNom {
         };
     }
 
-    public static void main(String[] args) {
-        String[] inputs = { "123.45abc", "67abc", "abc", "0.5xyz" };
-
-        for (String s : inputs) {
-            ParseResult<Double> r = ParserNom.decimal1().apply(s);
-            if (r instanceof ParseSuccess<Double> ok) {
-                System.out.println("Success: " + ok.matched() + " remaining: " + ok.remaining());
-            } else if (r instanceof ParseError<Double> err) {
-                System.out.println("' cause: " + err.cause().getMessage());
-            }
-        }
-    }
 }

@@ -5,8 +5,12 @@ import projectionAST.token.Token;
 public class ParseNomException extends Exception {
     String input;
 
-    public ParseNomException(String message) {
-        super(message);
+    public String getInput() {
+        return input;
+    }
+
+    public void setInput(String input) {
+        this.input = input;
     }
 
     public ParseNomException(String input, String message) {

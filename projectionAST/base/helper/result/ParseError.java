@@ -8,4 +8,9 @@ public record ParseError<T>(ParseNomException cause) implements ParseResult<T> {
     public ParseSuccess<T> unwrap() throws ParseNomException{
         throw this.cause;
     }
+
+    @Override
+    public String getInput() {
+        return cause.getInput();
+    }
 }

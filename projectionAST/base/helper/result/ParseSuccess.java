@@ -7,4 +7,9 @@ public record ParseSuccess<T>(String remaining,T matched ) implements ParseResul
     public ParseSuccess<T> unwrap() throws ParseNomException{
         return this;
     }
+
+     @Override
+    public String getInput() {
+        return this.remaining;
+    }
 }
