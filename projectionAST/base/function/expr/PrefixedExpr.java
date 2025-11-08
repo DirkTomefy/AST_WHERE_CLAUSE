@@ -1,6 +1,5 @@
 package projectionAST.base.function.expr;
 
-import projectionAST.base.function.Expression;
 import projectionAST.base.function.operand.PrefixedOp;
 
 public class PrefixedExpr implements Expression {

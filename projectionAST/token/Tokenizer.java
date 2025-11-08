@@ -7,9 +7,9 @@ import projectionAST.base.function.operand.other.ArithmeticOp;
 import projectionAST.base.function.operand.other.CompareOp;
 import projectionAST.base.function.operand.other.LogicalOp;
 import projectionAST.base.helper.ParserNom;
-import projectionAST.base.helper.result.ParseError;
-import projectionAST.base.helper.result.ParseResult;
-import projectionAST.base.helper.result.ParseSuccess;
+import projectionAST.base.function.result.ParseError;
+import projectionAST.base.function.result.ParseResult;
+import projectionAST.base.function.result.ParseSuccess;
 import projectionAST.err.ParseNomException;
 
 public class Tokenizer {
@@ -116,8 +116,6 @@ public class Tokenizer {
             Function<String, ParseResult<String>> parser = ParserNom.alt(
                     ParserNom.tagNoCase("and"),
                     ParserNom.tagNoCase("or"));
-            // à arranger
-
             ParseResult<String> result = parser.apply(input);
 
             if (result instanceof ParseError<String> err) {

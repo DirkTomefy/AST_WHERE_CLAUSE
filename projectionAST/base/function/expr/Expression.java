@@ -1,18 +1,15 @@
-package projectionAST.base.function;
+package projectionAST.base.function.expr;
 
 import java.util.function.Function;
 
-import projectionAST.base.function.expr.BinaryExpr;
-import projectionAST.base.function.expr.PrefixedExpr;
-import projectionAST.base.function.expr.PrimitiveExpr;
 import projectionAST.base.function.operand.BinaryOp;
 import projectionAST.base.function.operand.PrefixedOp;
 import projectionAST.base.function.operand.other.ArithmeticOp;
 import projectionAST.base.function.operand.other.CompareOp;
 import projectionAST.base.function.operand.other.LogicalOp;
-import projectionAST.base.helper.result.ParseError;
-import projectionAST.base.helper.result.ParseResult;
-import projectionAST.base.helper.result.ParseSuccess;
+import projectionAST.base.function.result.ParseError;
+import projectionAST.base.function.result.ParseResult;
+import projectionAST.base.function.result.ParseSuccess;
 import projectionAST.err.ParseNomException;
 import projectionAST.token.Token;
 import projectionAST.token.TokenKind;

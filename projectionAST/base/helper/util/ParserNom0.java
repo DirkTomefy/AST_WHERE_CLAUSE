@@ -1,9 +1,9 @@
 package projectionAST.base.helper.util;
 
 import projectionAST.base.helper.ParserNom;
-import projectionAST.base.helper.result.ParseError;
-import projectionAST.base.helper.result.ParseResult;
-import projectionAST.base.helper.result.ParseSuccess;
+import projectionAST.base.function.result.ParseError;
+import projectionAST.base.function.result.ParseResult;
+import projectionAST.base.function.result.ParseSuccess;
 import projectionAST.err.ParseNomException;
 
 public class ParserNom0 {

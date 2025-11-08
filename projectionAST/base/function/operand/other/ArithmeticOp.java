@@ -1,6 +1,6 @@
 package projectionAST.base.function.operand.other;
 
-import projectionAST.base.function.Expression;
+import projectionAST.base.function.expr.Expression;
 import projectionAST.base.function.operand.BinaryOp;
 
 public enum ArithmeticOp implements BinaryOp {
