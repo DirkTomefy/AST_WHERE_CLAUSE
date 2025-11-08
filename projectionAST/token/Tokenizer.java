@@ -13,10 +13,10 @@ import projectionAST.base.function.result.ParseSuccess;
 import projectionAST.err.ParseNomException;
 
 public class Tokenizer {
-    private static final String[] TokenPrivatized = { "or", "and" };
+    private static final String[] PrivatizedToken = { "or", "and" };
 
     private static boolean isPrivatized(String s) {
-        for (String t : TokenPrivatized) {
+        for (String t : PrivatizedToken) {
             if (t.equalsIgnoreCase(s))
                 return true;
 

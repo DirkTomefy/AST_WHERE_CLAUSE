@@ -2,8 +2,8 @@ package projectionAST.base.function.expr;
 
 import java.util.function.Function;
 
+import projectionAST.base.function.expr.helper.FactorHelper;
 import projectionAST.base.function.operand.BinaryOp;
-import projectionAST.base.function.operand.PrefixedOp;
 import projectionAST.base.function.operand.other.ArithmeticOp;
 import projectionAST.base.function.operand.other.CompareOp;
 import projectionAST.base.function.operand.other.LogicalOp;
@@ -111,44 +111,20 @@ public interface Expression {
 
         return switch (t.status) {
             case NUMBER -> {
-                Double val = (Double) t.getValue();
-                yield new ParseSuccess<>(rest, PrimitiveExpr.number(val));
+               yield FactorHelper.handleNumber(t,rest);
             }
-
             case OTHER -> {
-                Object val = t.getValue();
-                if ("(".equals(val)) {
-                    ParseSuccess<Expression> exp = level0.apply(rest).unwrap();
-                    ParseSuccess<Token> next = Tokenizer.scanToken(exp.remaining()).unwrap();
-
-                    if (")".equals(next.matched().getValue())) {
-                        yield new ParseSuccess<>(next.remaining(), exp.matched());
-                    } else {
-                        throw ParseNomException.buildParensMissing(t, rest);
-                    }
-                }
-
-                throw ParseNomException.buildTokenWrongPlace(t, input);
+                yield FactorHelper.handleOther(t, rest, input);
             }
-
             case ID ->{
-                String val=(String) t.getValue();
-                yield new ParseSuccess<>(rest,PrimitiveExpr.id(val));
+                yield FactorHelper.handleId(t, rest);
             }
             case PREFIXEDOP -> {
-                ParseSuccess<Expression> exp = level0.apply(rest).unwrap();
-                yield new ParseSuccess<>(exp.remaining(), new PrefixedExpr((PrefixedOp) t.getValue(), exp.matched()));
+                yield FactorHelper.handlePrefixedOp(t, rest);
             }
-
             case BINOP  -> {
-                if(ArithmeticOp.MIN.equals(t.value)){
-                    ParseSuccess<Expression> exp = level0.apply(rest).unwrap();
-                    yield new ParseSuccess<>(exp.remaining(), new PrefixedExpr(PrefixedOp.NEG, exp.matched()));
-                }else{
-                    throw new ParseNomException(input, t.value+" can not use as PrefixedOp ");
-                }                
+                yield FactorHelper.handleBinOp(t, rest, input);  
             }
-
             default -> throw ParseNomException.buildTokenWrongPlace(t, input);
         };
     }
@@ -166,7 +142,7 @@ public interface Expression {
     public abstract Double eval();
 
     public static void main(String[] args) throws ParseNomException {
-        String input = "name=1";
+        String input = "!--(name*name)+1";
         var res = parseLogical(input).unwrap();
         System.out.println(res.matched());
         System.out.println("Remaining : " + res.remaining());
