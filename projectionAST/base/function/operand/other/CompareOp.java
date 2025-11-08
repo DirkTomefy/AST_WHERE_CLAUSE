@@ -9,7 +9,9 @@ public enum CompareOp implements BinaryOp {
     Lt,
     Lte,
     Gt,
-    Gte;
+    Gte,
+    Is,
+    IsNot;
 
     @Override
     public double evalBySelf(Expression left, Expression rigth) {

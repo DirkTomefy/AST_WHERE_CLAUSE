@@ -106,24 +106,27 @@ public interface Expression {
     public static ParseSuccess<Expression> parseFactor0(String input) throws ParseNomException {
         ParseSuccess<Token> tSuccess = Tokenizer.scanToken(input).unwrap();
         Token t = tSuccess.matched();
-       
+
         String rest = tSuccess.remaining();
 
         return switch (t.status) {
             case NUMBER -> {
-               yield FactorHelper.handleNumber(t,rest);
+                yield FactorHelper.handleNumber(t, rest);
             }
             case OTHER -> {
                 yield FactorHelper.handleOther(t, rest, input);
             }
-            case ID ->{
+            case ID -> {
                 yield FactorHelper.handleId(t, rest);
             }
             case PREFIXEDOP -> {
                 yield FactorHelper.handlePrefixedOp(t, rest);
             }
-            case BINOP  -> {
-                yield FactorHelper.handleBinOp(t, rest, input);  
+            case BINOP -> {
+                yield FactorHelper.handleBinOp(t, rest, input);
+            }
+            case NULLVALUE -> {
+                yield new ParseSuccess<>(rest, new PrimitiveExpr(PrimitiveKind.NULLVALUE, null));
             }
             default -> throw ParseNomException.buildTokenWrongPlace(t, input);
         };
@@ -142,7 +145,7 @@ public interface Expression {
     public abstract Double eval();
 
     public static void main(String[] args) throws ParseNomException {
-        String input = "!--(name*name)+1";
+        String input = "null+1*3";
         var res = parseLogical(input).unwrap();
         System.out.println(res.matched());
         System.out.println("Remaining : " + res.remaining());

@@ -6,5 +6,6 @@ public enum TokenKind {
     STRING,
     BINOP,
     PREFIXEDOP,
-    OTHER;
+    OTHER,
+    NULLVALUE;
 }

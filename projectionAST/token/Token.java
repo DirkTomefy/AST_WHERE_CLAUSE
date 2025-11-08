@@ -44,6 +44,9 @@ public class Token {
     public static Token prefixedop(PrefixedOp op) {
         return new Token( TokenKind.PREFIXEDOP, op );
     }
+    public static Token nullvalue(){
+        return new Token(TokenKind.NULLVALUE, null);
+    }
 
     // private Token cloneToken() {
     //     try {

@@ -13,7 +13,7 @@ import projectionAST.base.function.result.ParseSuccess;
 import projectionAST.err.ParseNomException;
 
 public class Tokenizer {
-    private static final String[] PrivatizedToken = { "or", "and" };
+    private static final String[] PrivatizedToken = { "or", "and","null"};
 
     private static boolean isPrivatized(String s) {
         for (String t : PrivatizedToken) {
@@ -189,11 +189,22 @@ public class Tokenizer {
         };
     }
 
+    public static Function<String,ParseResult<Token>> tagNullValue(){
+        return input->{
+            ParseResult<String> result = ParserNom.tagNoCase("null").apply(input);
+            if (result instanceof ParseError<String> err)
+                return new ParseError<>(err.cause());
+
+            ParseSuccess<String> success = (ParseSuccess<String>) result;
+            return new ParseSuccess<Token>(success.remaining(),Token.nullvalue());
+        };
+    } 
     public static ParseResult<Token> scanToken(String input) {
         input = input.trim();
         Function<String, ParseResult<Token>> parser = ParserNom.alt(
                 tagId(),
                 tagNumber(),
+                tagNullValue(),
                 tagOtherKeyWord(),
                 tagLogicalOp(),
                 tagCompareOp(),

@@ -10,18 +10,10 @@ public enum ArithmeticOp implements BinaryOp {
     DIV;
 
     @Override
-    public double evalBySelf(Expression l,Expression r) {
-        return switch (this) {
-            case ADD -> l.eval() + r.eval() ;
-            case MIN -> l.eval() - r.eval() ;
-            case MUL -> l.eval() * r.eval() ;
-            case DIV -> {
-                double r_eval=r.eval();
-                if (r_eval == 0)
-                    throw new ArithmeticException("Division by zero in BinaryExp");
-                yield l.eval() / r_eval ;
-            }
-            default -> throw new UnsupportedOperationException("Unsupported binary operator: " + this );
-        };
+    public double evalBySelf(Expression left, Expression rigth) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'evalBySelf'");
     }
+
+
 }
