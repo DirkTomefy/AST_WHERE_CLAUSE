@@ -1,5 +1,7 @@
 package projectionAST.base.helper;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Function;
 import projectionAST.err.ParseNomException;
 import projectionAST.base.function.result.ParseError;
@@ -177,4 +179,24 @@ public class ParserNom {
         };
     }
 
+    @SafeVarargs
+    public static <T> Function<String, ParseResult<List<T>>> tuple(Function<String, ParseResult<T>>... parsers) {
+        return input -> {
+            List<T> results = new ArrayList<>();
+            String rest = input;
+
+            for (Function<String, ParseResult<T>> parser : parsers) {
+                ParseResult<T> result = parser.apply(rest);
+
+                if (!(result instanceof ParseSuccess<T> success)) {
+                    return new ParseError<>(new ParseNomException(input, "tuple: parseur intermédiaire échoué"));
+                }
+
+                results.add(success.matched());
+                rest = success.remaining();
+            }
+
+            return new ParseSuccess<>(rest, results);
+        };
+    }
 }

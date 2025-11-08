@@ -20,7 +20,7 @@ public enum CompareOp implements BinaryOp {
 
     public static CompareOp[] allCompareOp() {
         return new CompareOp[] { CompareOp.Eq, CompareOp.Neq, CompareOp.Lt, CompareOp.Lte, CompareOp.Gt,
-                CompareOp.Gte };
+                CompareOp.Gte, CompareOp.Is, CompareOp.IsNot };
     }
 
 }

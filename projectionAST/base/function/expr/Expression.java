@@ -145,12 +145,12 @@ public interface Expression {
     public abstract Double eval();
 
     public static void main(String[] args) throws ParseNomException {
-        String input = "null+1*3";
+        String input = "1 is not 1";
         var res = parseLogical(input).unwrap();
         System.out.println(res.matched());
         System.out.println("Remaining : " + res.remaining());
         System.out.println("Input : " + input);
-        // System.out.println("error : " + res.getMessage());
+        // System.out.println("error : " + res.getnull+1*3 and 1Message());
         // System.out.println(res.matched().eval());
     }
 }
