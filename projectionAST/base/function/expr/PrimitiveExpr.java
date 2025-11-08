@@ -25,6 +25,9 @@ public class PrimitiveExpr implements Expression {
         return new PrimitiveExpr(PrimitiveKind.NUMBER, valueDouble);
     }
 
+    public static PrimitiveExpr id(String valueString){
+        return new PrimitiveExpr(PrimitiveKind.ID, valueString);
+    }  
     @Override
     public String toString(){
         return type.toString()+"("+value+")";

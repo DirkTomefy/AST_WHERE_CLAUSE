@@ -13,4 +13,9 @@ public record ParseError<T>(ParseNomException cause) implements ParseResult<T> {
     public String getInput() {
         return cause.getInput();
     }
+
+
+    public String getMessage(){
+        return cause.getMessage();
+    }
 }

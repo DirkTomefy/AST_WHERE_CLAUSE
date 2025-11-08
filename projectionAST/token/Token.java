@@ -1,68 +1,48 @@
 package projectionAST.token;
 
 import projectionAST.base.function.operand.BinaryOp;
+import projectionAST.base.function.operand.PrefixedOp;
 
-public enum Token {
-    NUMBER(Double.class),
-    ID(String.class),
-    STRING(String.class),
-    BINOP(BinaryOp.class),
-    //parens , and , or , ....
-    OTHER(String.class);
+public class Token {
+    public TokenKind status;
+    public Object value;
 
-    private final Class<?> type;
-    private Object value;
 
-    Token(Class<?> type) {
-        this.type = type;
+    public Token(TokenKind status, Object value) {
+        this.status = status;
+        this.value = value;
     }
-
-    public Class<?> getType() {
-        return type;
-    }
-
+   
     public Object getValue() {
         return value;
     }
 
     public void setValue(Object value) {
-        if (!type.isInstance(value)) {
-            throw new IllegalArgumentException(
-                "Type invalide pour " + name() + ": attendu " + type.getSimpleName() +
-                ", reçu " + value.getClass().getSimpleName()
-            );
-        }
         this.value = value;
     }
 
     public static Token number(double v) {
-        Token t = NUMBER;
-        t.setValue(v);
-        return t;
+        return new Token(TokenKind.NUMBER, v);
     }
 
     public static Token id(String s) {
-        Token t = ID;
-        t.setValue(s);
-        return t;
+        return new Token(TokenKind.ID, s);
     }
 
     public static Token string(String s) {
-        Token t = STRING;
-        t.setValue(s);
-        return t;
+        return new Token(TokenKind.STRING, s);
     }
 
     public static Token binop(BinaryOp op) {
-        Token t = BINOP;
-        t.setValue(op);
-        return t;
+        return new Token(TokenKind.BINOP, op);
     }
 
-     public static Token other(String other) {
-        Token t = OTHER;
-        t.setValue(other);
-        return t;
+    public static Token other(String other) {
+        return new Token(TokenKind.OTHER, other);
+    }
+
+    public static Token prefixedop(PrefixedOp op) {
+        return new Token( TokenKind.PREFIXEDOP, op );
     }
 
     // private Token cloneToken() {
@@ -78,7 +58,7 @@ public enum Token {
    
     @Override
     public String toString() {
-        return value == null ? name() : name() + "(" + value + ")";
+        return value == null ? status.name() : status.name() + "(" + value + ")";
     }
 
 

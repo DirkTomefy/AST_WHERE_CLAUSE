@@ -2,6 +2,7 @@ package projectionAST.token;
 
 import java.util.function.Function;
 
+import projectionAST.base.function.operand.PrefixedOp;
 import projectionAST.base.function.operand.other.ArithmeticOp;
 import projectionAST.base.function.operand.other.CompareOp;
 import projectionAST.base.function.operand.other.LogicalOp;
@@ -12,6 +13,17 @@ import projectionAST.base.helper.result.ParseSuccess;
 import projectionAST.err.ParseNomException;
 
 public class Tokenizer {
+    private static final String[] TokenPrivatized = { "or", "and" };
+
+    private static boolean isPrivatized(String s) {
+        for (String t : TokenPrivatized) {
+            if (t.equalsIgnoreCase(s))
+                return true;
+
+        }
+        return false;
+    }
+
     public static ParseResult<Token> mapToBinOpToken(ParseSuccess<String> success, String input) {
         String matched = success.matched();
         ArithmeticOp op;
@@ -104,6 +116,7 @@ public class Tokenizer {
             Function<String, ParseResult<String>> parser = ParserNom.alt(
                     ParserNom.tagNoCase("and"),
                     ParserNom.tagNoCase("or"));
+            // à arranger
 
             ParseResult<String> result = parser.apply(input);
 
@@ -114,6 +127,23 @@ public class Tokenizer {
             ParseSuccess<String> success = (ParseSuccess<String>) result;
 
             return mapToLogicalOpToken(success, input);
+        };
+    }
+
+    public static Function<String, ParseResult<Token>> tagPrefixedOp() {
+        return input -> {
+            Function<String, ParseResult<String>> parser = ParserNom.alt(
+                    ParserNom.tag("!"));
+
+            ParseResult<String> result = parser.apply(input);
+
+            if (result instanceof ParseError<String> err) {
+                return new ParseError<>(err.cause());
+            }
+
+            ParseSuccess<String> success = (ParseSuccess<String>) result;
+
+            return new ParseSuccess<Token>(success.remaining(), new Token(TokenKind.PREFIXEDOP, PrefixedOp.NOT));
         };
     }
 
@@ -147,14 +177,30 @@ public class Tokenizer {
         };
     }
 
+    public static Function<String, ParseResult<Token>> tagId() {
+        return input -> {
+            ParseResult<String> result = ParserNom.tagName(input);
+            if (result instanceof ParseError<String> err)
+                return new ParseError<>(err.cause());
+
+            ParseSuccess<String> success = (ParseSuccess<String>) result;
+            if (isPrivatized(success.matched()))
+                return new ParseError<>(new ParseNomException(input,
+                        "can not use '" + success.matched() + "' as an id because it's a privatized token"));
+            return new ParseSuccess<Token>(success.remaining(), Token.id(success.matched()));
+        };
+    }
+
     public static ParseResult<Token> scanToken(String input) {
         input = input.trim();
         Function<String, ParseResult<Token>> parser = ParserNom.alt(
+                tagId(),
+                tagNumber(),
+                tagOtherKeyWord(),
                 tagLogicalOp(),
                 tagCompareOp(),
                 tagArithmOp(),
-                tagNumber(),
-                tagOtherKeyWord());
+                tagPrefixedOp());
         return parser.apply(input);
     }
 
@@ -163,6 +209,6 @@ public class Tokenizer {
     }
 
     public static void main(String[] args) throws ParseNomException {
-        System.out.println("" + scanToken(">").unwrap().remaining());
+      //  System.out.println(tagId().apply("or").unwrap().matched());
     }
 }
